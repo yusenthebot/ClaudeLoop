@@ -1,5 +1,5 @@
 <!--
-  ClaudeLoop — Autonomous Loop Protocol
+  LoopKeeper — Autonomous Loop Protocol
   Paste this into your ~/.claude/CLAUDE.md (or a project CLAUDE.md).
   Replace the <ALL-CAPS> placeholders with your project's specifics.
 -->

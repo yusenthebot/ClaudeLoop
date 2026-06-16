@@ -1,18 +1,33 @@
-# ClaudeLoop
+# LoopKeeper
 
-**Run Claude Code autonomously for hours or days — and survive context compaction without losing your place.**
+**Keep Claude Code running autonomously for hours or days — and survive context compaction without losing your place.**
 
-You give one goal. The agent decomposes it into rounds, works each round, verifies it for real, checkpoints to disk, and keeps going — until the goal is met, it hits a decision that needs you, or it's truly blocked.
+You give one goal. The agent breaks it into rounds, works each round, verifies it for real, checkpoints to disk, and keeps going — until the goal is met, it hits a decision that's yours, or it's truly blocked.
 
 ---
 
 ## The problem
 
-Long autonomous runs die at one specific moment: **context compaction**. When the conversation fills up, Claude Code summarizes it to free space. If your progress lived in that conversation, the agent now half-forgets where it was — it restarts work, drifts off-goal, or hallucinates that something is done. Multi-hour runs break.
+Long autonomous runs die at one moment: **context compaction.** When the conversation fills up, Claude Code summarizes it to free space. If your progress lived in that conversation, the agent now half-forgets where it was — it redoes work, drifts off-goal, or hallucinates that something is done. Multi-hour runs break.
 
 ## The idea (one sentence)
 
-**Keep progress in files, never in the conversation** — so compaction becomes a non-event the loop just continues through.
+**Keep progress in files, never in the conversation** — so compaction becomes a non-event the loop just walks through.
+
+```mermaid
+flowchart LR
+    subgraph V["CONVERSATION — volatile, compaction wipes it"]
+        M["working memory"]
+    end
+    subgraph D["DISK — durable, survives everything"]
+        G["/loop prompt = GOAL"]
+        S["STATUS.md"]
+        P["progress.md"]
+        GIT["git history"]
+    end
+    M -->|"RECORD writes"| D
+    D -->|"ORIENT reads"| M
+```
 
 > **Resume invariant** — at *any* instant, these alone are enough to continue with zero loss:
 > ```
@@ -26,26 +41,27 @@ Long autonomous runs die at one specific moment: **context compaction**. When th
 
 ```mermaid
 flowchart TD
-    G["/loop GOAL — the goal lives in the prompt,<br/>re-fed verbatim on every wake-up"] --> O
-    O["1 · ORIENT — cold-read disk<br/>STATUS.md · progress.md · git log"] --> P["2 · PLAN — write the next round's prompt<br/>(a bit bigger each time)"]
-    P --> E["3 · EXECUTE — do the work, test-first"]
-    E --> V["4 · VERIFY — actually run it, observe it works<br/>(not just unit tests passing)"]
-    V --> R["5 · RECORD — git commit + overwrite STATUS.md / progress.md"]
-    R --> D{"goal done?"}
-    D -->|yes| STOP(["stop + report"])
-    D -->|"needs a human decision"| ASK(["pause + ask you"])
-    D -->|no| C{"context high?"}
+    GOAL([" /loop · your GOAL lives here "]) --> O
+    O["1 · ORIENT — cold-read STATUS.md + progress.md + git"]
+    O --> P["2 · PLAN — write this round's prompt"]
+    P --> E["3 · EXECUTE — build it, test-first"]
+    E --> VF["4 · VERIFY — run it for real, watch it work"]
+    VF --> R["5 · RECORD — commit + overwrite STATUS.md"]
+    R --> Q{"goal done?"}
+    Q -->|yes| DONE([stop + report])
+    Q -->|"needs you"| ASK([pause + ask you])
+    Q -->|no| C{"context full?"}
     C -->|no| O
-    C -->|"yes, ~80%"| K["/compact<br/>hook saves a resume pointer"]
+    C -->|"yes ~80%"| K[/"/compact — hook saves resume pointer"/]
     K --> O
 ```
 
-The arrow that matters: after `/compact`, the loop goes **back to ORIENT**, which cold-reads disk. The conversation was wiped to a summary — but the agent reconstructs its state from `STATUS.md` + `git`, so the line of work is unbroken.
+The arrow that matters: after `/compact`, the loop returns to **ORIENT**, which cold-reads disk. The conversation was wiped to a summary — but the agent rebuilds its state from `STATUS.md` + `git`, so the line of work is unbroken.
 
 | Step | What it does | Why |
 |------|--------------|-----|
 | **ORIENT** | Re-read STATUS.md, progress.md, `git log` from disk | Cold start — never trust in-context memory |
-| **PLAN** | Write your own prompt for this round | You own decomposition, not the human |
+| **PLAN** | Write your own prompt for this round | The agent owns decomposition, not you |
 | **EXECUTE** | Do the work (test-first where it applies) | The actual build |
 | **VERIFY** | Run it for real and *look* at the result | Passing tests ≠ working feature |
 | **RECORD** | Commit + overwrite STATUS.md / progress.md | The loop's only memory is the disk |
@@ -61,7 +77,7 @@ The arrow that matters: after `/compact`, the loop goes **back to ORIENT**, whic
 cp hooks/pre-compact-save.sh ~/.claude/hooks/
 chmod +x ~/.claude/hooks/pre-compact-save.sh
 ```
-Then add it to `~/.claude/settings.json`:
+Then register it in `~/.claude/settings.json`:
 ```json
 {
   "hooks": {
@@ -93,7 +109,7 @@ It runs quietly and only surfaces when it should:
 | Situation | What you see | Blocks? |
 |-----------|--------------|---------|
 | Goal met & verified | completion report | stops |
-| A decision that's yours (new dependency, API/interface change, anything irreversible) | a short summary + recommendation | **yes — waits for you** |
+| A decision that's yours (new dependency, API change, anything irreversible) | a short summary + recommendation | **yes — waits for you** |
 | Milestone reached | brief milestone summary | no |
 | Same failure twice, can't solve | a debug write-up | yes |
 
@@ -103,7 +119,7 @@ Define *your* gates in the CLAUDE.md template — the agent pauses at them inste
 
 ## Run several at once (one repo, many sessions)
 
-One **dispatcher** + N **workers**, each in its own git worktree on its own branch. They coordinate through files + git, never through each other's context. See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the diagram and the rules.
+One **dispatcher** + N **workers**, each in its own git worktree on its own branch. They coordinate through files + git, never through each other's context. See **[ARCHITECTURE.md](ARCHITECTURE.md)** for diagrams and rules.
 
 ```bash
 # dispatcher stays on main; give each worker its own worktree + branch
@@ -115,7 +131,7 @@ git worktree add ../proj-a -b feat/a main
 ## Repo layout
 
 ```
-ClaudeLoop/
+LoopKeeper/
 ├── README.md                  ← you are here
 ├── ARCHITECTURE.md            ← diagrams: durable state, compaction timeline, multi-session
 ├── templates/
