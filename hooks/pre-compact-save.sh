@@ -1,5 +1,5 @@
 #!/bin/bash
-# LoopKeeper — PreCompact hook.
+# EvolvingLoop — PreCompact hook.
 # Checkpoints a durable RESUME pointer the moment context compaction fires.
 #
 # A long-running loop survives compaction by reading its state from disk, not from

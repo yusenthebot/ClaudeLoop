@@ -1,6 +1,6 @@
 # Architecture
 
-Three ideas hold LoopKeeper together: **durable state**, **compaction-safe resume**, and **multi-session collaboration**. Each is one diagram plus the rules behind it.
+Three ideas hold EvolvingLoop together: **durable state**, **compaction-safe resume**, and **multi-session collaboration** — the structural layer that lets a run survive for days. The *behavioral* layer on top (goal-as-floor, frontier rounds, the ambition ratchet) lives in the [README](README.md) and [`templates/CLAUDE-loop.md`](templates/CLAUDE-loop.md). Each idea below is one diagram plus the rules behind it.
 
 ---
 

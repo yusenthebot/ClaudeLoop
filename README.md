@@ -1,141 +1,112 @@
-# LoopKeeper
+# EvolvingLoop
 
-**Keep Claude Code running autonomously for hours or days — and survive context compaction without losing your place.**
+**Give Claude Code a direction, not a finish line.** It researches, escalates, and rebuilds round after round — treating your goal as a *floor, not a ceiling* — and survives context compaction so it can run for hours or days.
 
-You give one goal. The agent breaks it into rounds, works each round, verifies it for real, checkpoints to disk, and keeps going — until the goal is met, it hits a decision that's yours, or it's truly blocked.
-
----
-
-## The problem
-
-Long autonomous runs die at one moment: **context compaction.** When the conversation fills up, Claude Code summarizes it to free space. If your progress lived in that conversation, the agent now half-forgets where it was — it redoes work, drifts off-goal, or hallucinates that something is done. Multi-hour runs break.
-
-## The idea (one sentence)
-
-**Keep progress in files, never in the conversation** — so compaction becomes a non-event the loop just walks through.
-
-```mermaid
-flowchart LR
-    subgraph V["CONVERSATION — volatile, compaction wipes it"]
-        M["working memory"]
-    end
-    subgraph D["DISK — durable, survives everything"]
-        G["/loop prompt = GOAL"]
-        S["STATUS.md"]
-        P["progress.md"]
-        GIT["git history"]
-    end
-    M -->|"RECORD writes"| D
-    D -->|"ORIENT reads"| M
-```
-
-> **Resume invariant** — at *any* instant, these alone are enough to continue with zero loss:
-> ```
-> {goal in the /loop prompt} + STATUS.md + progress.md + git history
-> ```
-> Every round preserves this. Compaction can fire anytime; the agent rebuilds "where am I" from disk, not memory.
+You set the direction once. Each round the agent re-reads its state from disk, pushes the work to a higher bar (a better algorithm, a real stack, a new dimension), verifies it for real, and checkpoints — until *you* stop it, not until it does the minimum.
 
 ---
 
-## How one round works
+## Two problems it solves
+
+1. **Long autonomous runs die at context compaction.** When the conversation fills up, Claude Code summarizes it; if your progress lived in that conversation, the agent forgets where it was and drifts. → *Keep state in files, not the conversation.*
+2. **Given a vague goal, agents satisfice** — they do the easiest adequate thing (a toy script) and declare victory after a few rounds. → *Treat the goal as a floor; make every round evolve the work.*
+
+## The idea
 
 ```mermaid
 flowchart TD
-    GOAL([" /loop · your GOAL lives here "]) --> O
-    O["1 · ORIENT — cold-read STATUS.md + progress.md + git"]
-    O --> P["2 · PLAN — write this round's prompt"]
-    P --> E["3 · EXECUTE — build it, test-first"]
-    E --> VF["4 · VERIFY — run it for real, watch it work"]
-    VF --> R["5 · RECORD — commit + overwrite STATUS.md"]
-    R --> Q{"goal done?"}
-    Q -->|yes| DONE([stop + report])
-    Q -->|"needs you"| ASK([pause + ask you])
-    Q -->|no| C{"context full?"}
-    C -->|no| O
-    C -->|"yes ~80%"| K[/"/compact — hook saves resume pointer"/]
-    K --> O
+    DIR([" /loop · a DIRECTION, not a finish line "]) --> O
+    O["ORIENT — cold-read disk: state + ambition horizon"] --> P["PLAN — escalate: a leap in kind, not an increment"]
+    P --> E["EXECUTE — research-driven, test-first"]
+    E --> V["VERIFY — run it for real, watch it work"]
+    V --> R["RECORD — commit + checkpoint state + frontier"]
+    R --> Q{"stated bar cleared?"}
+    Q -->|no| O
+    Q -->|"yes — it was a FLOOR"| F["FRONTIER round — research SOTA,<br/>raise the bar, maybe rebuild"]
+    F --> O
+    Q -->|"you stop it / CEO gate"| STOP([report])
 ```
 
-The arrow that matters: after `/compact`, the loop returns to **ORIENT**, which cold-reads disk. The conversation was wiped to a summary — but the agent rebuilds its state from `STATUS.md` + `git`, so the line of work is unbroken.
+> **Resume invariant** — at any instant, these alone suffice to continue with zero loss:
+> `{goal in the /loop prompt} + STATUS.md + progress.md + git`.
+> Compaction can fire anytime; the agent rebuilds "where am I" from disk, not memory.
 
-| Step | What it does | Why |
-|------|--------------|-----|
-| **ORIENT** | Re-read STATUS.md, progress.md, `git log` from disk | Cold start — never trust in-context memory |
-| **PLAN** | Write your own prompt for this round | The agent owns decomposition, not you |
-| **EXECUTE** | Do the work (test-first where it applies) | The actual build |
-| **VERIFY** | Run it for real and *look* at the result | Passing tests ≠ working feature |
-| **RECORD** | Commit + overwrite STATUS.md / progress.md | The loop's only memory is the disk |
+---
+
+## Convergent vs. evolving
+
+A stated goal is a **floor, not a ceiling**. The loop runs in one of two modes:
+
+| Mode | When | "Done" means |
+|------|------|--------------|
+| **Convergent** | bounded, checkable goal (bug fix, migration, "make test X pass") | acceptance met → stop |
+| **Evolving / frontier** | open direction ("make it great", "explore", no fixed acceptance) | clearing the bar is round one's floor → research the frontier, raise the bar, keep going until *you* stop it |
+
+In **evolving mode**, extra disciplines kick in:
+- **DIVERGE** — periodically open a research workflow that looks *outward*: what's the state of the art? what would an expert reach for? what stack/fidelity makes this real, not a toy (real physics, C++, 3D, ML, real data)? Candidate frontiers get ranked by ambition × feasibility. *This is how the agent realizes it could use a real simulator or rewrite in C++ — structurally, not by luck.*
+- **Ambition ratchet** — clearing the bar raises the bar.
+- **Reconsider / demolish** — it may tear down and rebuild on a more capable substrate, gated on a real architectural argument, done spike-then-migrate (never delete-and-hope).
+- **Guardrail** — evolve *what* you build, but converge *how each round lands*: every round still ends on real-verified, runnable, demonstrated ground. Ambition without a working drop each round is just thrashing.
+
+---
+
+## The round cycle
+
+| Step | What it does |
+|------|--------------|
+| **ORIENT** | Cold-read STATUS.md, progress.md (+ the `## Frontier` ambition horizon), `git log` from disk — never trust in-context memory |
+| **PLAN** | Write your own round prompt — in evolving mode, a leap in kind, not an increment |
+| **EXECUTE** | Build it, research-driven, test-first |
+| **VERIFY** | Run it for real and *look* at the result — passing tests ≠ a real result |
+| **RECORD** | Commit + overwrite STATUS.md / progress.md (incl. the next frontier) |
+
+After `/compact`, the loop returns to ORIENT and rebuilds its state from disk — so a wiped conversation costs no progress.
 
 ---
 
 ## Quickstart
 
-**1. Add the loop protocol to your CLAUDE.md** — copy [`templates/CLAUDE-loop.md`](templates/CLAUDE-loop.md) into `~/.claude/CLAUDE.md` (or your project's `CLAUDE.md`).
+**1. Add the loop protocol to your CLAUDE.md** — copy [`templates/CLAUDE-loop.md`](templates/CLAUDE-loop.md) into `~/.claude/CLAUDE.md` (or your project's `CLAUDE.md`), and fill in the `<ALL-CAPS>` placeholders (verify command, gates, escalation ladder).
 
 **2. Install the compaction backstop hook:**
 ```bash
-cp hooks/pre-compact-save.sh ~/.claude/hooks/
-chmod +x ~/.claude/hooks/pre-compact-save.sh
+cp hooks/pre-compact-save.sh ~/.claude/hooks/ && chmod +x ~/.claude/hooks/pre-compact-save.sh
 ```
-Then register it in `~/.claude/settings.json`:
-```json
-{
-  "hooks": {
-    "PreCompact": [
-      { "matcher": "*", "hooks": [
-        { "type": "command", "command": "bash ~/.claude/hooks/pre-compact-save.sh", "timeout": 5 }
-      ]}
-    ]
-  }
-}
-```
+Register it under `"hooks": { "PreCompact": [...] }` in `~/.claude/settings.json` (see the hook's header).
 
-**3. Drop a `STATUS.md` skeleton** in your project root — copy [`templates/STATUS.md`](templates/STATUS.md).
+**3. Drop a `STATUS.md`** in your project root — copy [`templates/STATUS.md`](templates/STATUS.md).
 
-**4. Start the loop — put the goal IN the prompt:**
+**4. Start the loop — put the direction IN the prompt:**
 ```
-/loop <your goal, stated so "done" is checkable>
+/loop <your direction — open-ended for evolving mode, or a checkable goal for convergent>
 ```
-Example: `/loop migrate the auth module off the deprecated SDK; done when the app builds and the login e2e test passes`
-
 Then walk away. `/loop` with no interval lets the agent self-pace, round after round.
 
 ---
 
 ## When it comes back to you
 
-It runs quietly and only surfaces when it should:
+| Situation | Blocks? |
+|-----------|---------|
+| Convergent goal met & verified | stops, reports |
+| Evolving: bar cleared | no — raises the bar and continues |
+| A decision that's yours (new dependency, irreversible/outward-facing action) | **yes — waits for you** |
+| Same failure twice | yes — debug write-up |
 
-| Situation | What you see | Blocks? |
-|-----------|--------------|---------|
-| Goal met & verified | completion report | stops |
-| A decision that's yours (new dependency, API change, anything irreversible) | a short summary + recommendation | **yes — waits for you** |
-| Milestone reached | brief milestone summary | no |
-| Same failure twice, can't solve | a debug write-up | yes |
+Define *your* gates in the CLAUDE.md template.
 
-Define *your* gates in the CLAUDE.md template — the agent pauses at them instead of plowing through.
+## Run several at once
 
----
-
-## Run several at once (one repo, many sessions)
-
-One **dispatcher** + N **workers**, each in its own git worktree on its own branch. They coordinate through files + git, never through each other's context. See **[ARCHITECTURE.md](ARCHITECTURE.md)** for diagrams and rules.
-
-```bash
-# dispatcher stays on main; give each worker its own worktree + branch
-git worktree add ../proj-a -b feat/a main
-```
-
----
+One **dispatcher** + N **workers**, each in its own git worktree on its own branch, coordinating through files + git. See **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
 ## Repo layout
 
 ```
-LoopKeeper/
+EvolvingLoop/
 ├── README.md                  ← you are here
 ├── ARCHITECTURE.md            ← diagrams: durable state, compaction timeline, multi-session
 ├── templates/
-│   ├── CLAUDE-loop.md         ← the loop protocol — paste into your CLAUDE.md
+│   ├── CLAUDE-loop.md         ← the loop protocol (convergent + evolving) — paste into your CLAUDE.md
 │   ├── STATUS.md              ← per-session loop seed (overwrite every round)
 │   └── COORDINATION.md        ← who-owns-what board for parallel sessions
 └── hooks/
