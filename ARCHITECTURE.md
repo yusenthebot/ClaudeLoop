@@ -47,17 +47,17 @@ This is the moment everything is built around. Follow a run across a compaction:
 sequenceDiagram
     participant L as /loop (holds the GOAL)
     participant A as Agent (conversation)
-    participant Disk as Disk (STATUS · progress · git)
+    participant Disk as Disk (STATUS, progress, git)
 
-    Note over A: round 12 — EXECUTE → VERIFY
+    Note over A: round 12 — EXECUTE then VERIFY
     A->>Disk: RECORD — commit + overwrite STATUS.md
     Note over A: context now ~80%
     A->>A: /compact
-    Note over A,Disk: PreCompact hook fires →<br/>writes resume-&lt;branch&gt;.md
+    Note over A,Disk: PreCompact hook fires, writes resume-[branch].md
     Note over A: conversation collapses to a thin summary
-    L->>A: wake-up — re-feeds the GOAL verbatim
-    A->>Disk: round 13 ORIENT — COLD-READ STATUS.md + progress.md + git log
-    Note over A: "I'm on feat/x, phase green,<br/>next = verify in real run" → continues
+    L->>A: wake-up re-feeds the GOAL verbatim
+    A->>Disk: round 13 ORIENT — cold-read STATUS.md, progress.md, git log
+    Note over A: now knows it is on feat/x, phase green, next = verify in real run
 ```
 
 The agent lost its conversation memory but lost **no progress**: the code was committed, the state was in `STATUS.md`, and the goal came back with the wake-up. The PreCompact hook's `resume-<branch>.md` is a belt-and-suspenders backstop — read it only if the in-context summary comes back thin.
