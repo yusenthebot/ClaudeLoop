@@ -4,6 +4,8 @@
 
 You set the direction once. Each round the agent re-reads its state from disk, pushes the work to a higher bar (a better algorithm, a real stack, a new dimension), verifies it for real, and checkpoints — until *you* stop it, not until it does the minimum.
 
+![EvolvingLoop system architecture](assets/evolvingloop-system-architecture.png)
+
 ---
 
 ## Two problems it solves
