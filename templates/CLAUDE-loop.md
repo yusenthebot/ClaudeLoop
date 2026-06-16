@@ -51,6 +51,7 @@ Pause, present a short summary + recommendation, and wait for my decision when a
 - Hit a gate → pause with a summary; never cross it on your own.
 - Same failure twice → switch to systematic debugging (hypotheses, falsify one at a time, write it down); still blocked after that → surface it to me with the debug notes.
 - Pace the loop with `/loop` (self-paced) or scheduled wake-ups; wake on real signals (a job finished), don't burn cycles polling.
+- **Unattended / multi-day runs** → use the external supervisor (`bin/evolving-loop.sh`), not in-session timers: it checks connectivity every ~10 min and runs ONE round per tick (`claude -p`, fresh context). A loop killed by a network outage can't restart itself, so resilience lives OUTSIDE the agent; on a drop it holds and rechecks; a dead round retries next tick (durable state intact). In RECORD, `date +%s > ~/.claude/loops/<name>.heartbeat`.
 
 ### Long-running loop — compaction-safe by construction
 

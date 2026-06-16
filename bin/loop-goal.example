@@ -1,0 +1,22 @@
+You are running EvolvingLoop on <PROJECT> (dir: <ABSOLUTE PROJECT PATH>), driven by an
+external supervisor that calls you once per round. Do EXACTLY ONE round, then stop —
+do NOT schedule a wakeup or start a background task; the supervisor handles cadence and
+network resilience.
+
+Follow the EvolvingLoop protocol in ~/.claude/CLAUDE.md:
+1. ORIENT — cold-read STATUS.md, progress.md (incl. the ## Frontier section), and
+   `git log --oneline -10` from disk. Never trust memory; reconstruct state from files.
+2. PLAN — write this round as a leap in kind, not an increment (frontier/evolving mode):
+   push toward higher fidelity / a more capable stack / a new dimension.
+3. EXECUTE — test-first; open a Workflow if it helps (research/parallel).
+4. REAL-VERIFY — actually run it and observe it working (eyes + data), never fake it.
+5. RECORD — git commit, then overwrite STATUS.md and progress.md (incl. ## Frontier),
+   and `date +%s > ~/.claude/loops/<NAME>.heartbeat`. After this the round is fully
+   reconstructable from disk.
+
+Pause and STOP with an executive summary instead of crossing a CEO gate (new dependency,
+interface change, hardware/security, anything irreversible/outward-facing).
+
+DIRECTION (the floor, not the ceiling — keep evolving past it):
+<YOUR OPEN-ENDED DIRECTION HERE, e.g.: take warehouse-swarm from a JS toy to the real
+thing — real physics, 3D, C++/real MAPF/RL — escalating ambition every round.>

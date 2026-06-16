@@ -84,6 +84,25 @@ Then walk away. `/loop` with no interval lets the agent self-pace, round after r
 
 ---
 
+## Run it unattended (survives network drops, crashes, days)
+
+`/loop` keeps the loop alive only while your session is. For multi-day unattended runs, use the **supervisor** — an *external* driver, because a loop killed by a network outage **can't restart itself** (the agent needs the API to even run). It checks connectivity every ~10 min and runs one round per tick via `claude -p`; durable state makes every restart seamless, and each round gets a fresh context (no compaction to fight).
+
+```bash
+cp bin/evolving-loop.sh ~/.claude/bin/ && chmod +x ~/.claude/bin/evolving-loop.sh
+cp bin/loop-goal.example my-loop.goal      # edit: set your project path + open direction
+nohup ~/.claude/bin/evolving-loop.sh myproj ~/path/to/project my-loop.goal &
+tail -f ~/.claude/loops/myproj.log         # watch it · stop: touch ~/.claude/loops/myproj.stop
+```
+
+- **Network down** → it holds and rechecks; never relaunches into a dead network.
+- **A round dies** (network / API / crash) → durable state is intact, it retries next tick.
+- **Survive reboot & logout** → install as a systemd user service (`bin/evolving-loop.service.example`).
+
+The supervisor owns network resilience and cadence; the agent owns one round of work. (Knobs: `INTERVAL`, `ROUND_TIMEOUT`, `PING_URL`.)
+
+---
+
 ## When it comes back to you
 
 | Situation | Blocks? |
@@ -109,6 +128,10 @@ EvolvingLoop/
 │   ├── CLAUDE-loop.md         ← the loop protocol (convergent + evolving) — paste into your CLAUDE.md
 │   ├── STATUS.md              ← per-session loop seed (overwrite every round)
 │   └── COORDINATION.md        ← who-owns-what board for parallel sessions
+├── bin/
+│   ├── evolving-loop.sh       ← unattended supervisor: net-check + resilient round driver
+│   ├── loop-goal.example      ← the per-round prompt template
+│   └── evolving-loop.service.example  ← systemd user service (survive reboot/logout)
 └── hooks/
     └── pre-compact-save.sh    ← writes a resume pointer on every compaction
 ```
