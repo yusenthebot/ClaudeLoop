@@ -42,6 +42,17 @@ Launching the loop WAS the "go." Inside it, **"should I continue?" and "what nex
 
 **Genuinely torn? Resolve it yourself** with a dynamic **Decision Workflow**: review current state → generate 3-5 candidate directions → an **adversarial judge-panel** attacks each (real frontier or busywork? feasible? actually advances the goal? what's missing?) → pick the winner and proceed. You exit with a decision, not a question. Only the **Gates** below pause the loop — never a "what next / is this good / continue" decision.
 
+### Loop quality skills — invoke at the trigger (part of the contract)
+
+A long loop has known quality ceilings; each maps to a skill to invoke at a precise trigger. Install the custom ones from this repo's `skills/` into `~/.claude/skills/`; `deep-research` and `verify` ship with Claude Code.
+- before RECORDing any metric / "it works" / result → **`red-team`** (refute it first; mandatory for empirical/ML).
+- every Review round + on new-module / cross-module changes → **`architecture-guard`** (durable architecture map + drift audit).
+- any round that changes visuals, before "done" → **`design-review`** (screenshot + rubric + adopt proven patterns).
+- DIVERGE / Decision Workflow → **`deep-research`**, then rank options by ambition × feasibility.
+- hit a gate → don't halt the loop: queue it (a `## Decisions pending` block), pivot to other work, batch the decisions for me.
+
+Honest leverage: `red-team` and `architecture-guard` move their ceilings a lot; `design-review` and the gate-queue partly; raw "invention" is a model ceiling no skill lifts.
+
 ### Gates — pause and ask me (never cross autonomously)
 
 Pause, present a short summary + recommendation, and wait for my decision when a round would:

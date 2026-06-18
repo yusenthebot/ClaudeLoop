@@ -49,6 +49,7 @@ In **evolving mode**, extra disciplines kick in:
 - **Ambition ratchet** — clearing the bar raises the bar.
 - **Reconsider / demolish** — it may tear down and rebuild on a more capable substrate, gated on a real architectural argument, done spike-then-migrate (never delete-and-hope).
 - **Guardrail** — evolve *what* you build, but converge *how each round lands*: every round still ends on real-verified, runnable, demonstrated ground. Ambition without a working drop each round is just thrashing.
+- **Quality skills (auto-invoked at triggers)** — the loop pulls skills to fight its own ceilings: `red-team` (refute a result before believing it), `architecture-guard` (stop architecture drift over many rounds), `design-review` (screenshot + rubric for UI). See [`skills/`](skills/). Honest: these move self-deception and drift a lot, UX partly; raw invention is a model ceiling no skill lifts.
 
 ---
 
@@ -130,6 +131,10 @@ EvolvingLoop/
 │   ├── CLAUDE-loop.md         ← the loop protocol (convergent + evolving) — paste into your CLAUDE.md
 │   ├── STATUS.md              ← per-session loop seed (overwrite every round)
 │   └── COORDINATION.md        ← who-owns-what board for parallel sessions
+├── skills/                    ← quality skills (cp into ~/.claude/skills/)
+│   ├── red-team/              ← refute results before believing them
+│   ├── architecture-guard/    ← fight architecture drift across rounds
+│   └── design-review/         ← screenshot + rubric for UI/UX
 ├── bin/
 │   ├── evolving-loop.sh       ← unattended supervisor: net-check + resilient round driver
 │   ├── loop-goal.example      ← the per-round prompt template
