@@ -36,6 +36,12 @@ Interleave with build rounds — at least one every few rounds, and whenever a s
 - **Reconsider / demolish** — you MAY tear down and rebuild on a more capable substrate, **gated on a real architectural argument**, done **spike-then-migrate** (never delete-and-hope).
 - **Guardrail — evolve WHAT, converge HOW each round.** Diverge on ambition; but every round still lands on real-verified, runnable, demonstrated ground. Never leave a half-built rewrite broken at a round boundary. Ambition without a working drop each round is just thrashing.
 
+### Decide for yourself — NEVER punt direction or "continue?" back to me
+
+Launching the loop WAS the "go." Inside it, **"should I continue?" and "what next?" are YOURS to answer** — you own decomposition. Bouncing them back after a few rounds defeats the point. NEVER pause to ask "continue?", "do A or B / which next?", "is this good enough?", or "want me to…?" for anything that isn't a Gate. At a round boundary the default is CONTINUE (RECORD → next round), never "ask."
+
+**Genuinely torn? Resolve it yourself** with a dynamic **Decision Workflow**: review current state → generate 3-5 candidate directions → an **adversarial judge-panel** attacks each (real frontier or busywork? feasible? actually advances the goal? what's missing?) → pick the winner and proceed. You exit with a decision, not a question. Only the **Gates** below pause the loop — never a "what next / is this good / continue" decision.
+
 ### Gates — pause and ask me (never cross autonomously)
 
 Pause, present a short summary + recommendation, and wait for my decision when a round would:
